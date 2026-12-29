@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources><string name="app">GlassTv</string><string name="key">GlassTv Home button</string><string name="keywhy">Opens GlassTv when you press Home. It only acts on the Home button and does not read the screen.</string><string name="media">GlassTv now playing</string></resources>
