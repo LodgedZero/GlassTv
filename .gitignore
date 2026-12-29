@@ -1,0 +1,18 @@
+# Notes GlassTv writes next to itself. They list your TV's address and apps.
+GlassTv-log.txt
+# Built files and signing keys
+*.apk
+*.jks
+dist/
+build/
+*.spec
+__pycache__/
+*.pyc
+# Saved designs, if someone copies the data folder here
+design*.json
+tv.json
+undo-*.json
+home-*.json
+tv-screen.png
+.DS_Store
+Thumbs.db
