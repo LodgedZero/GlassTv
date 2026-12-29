@@ -1,0 +1,49 @@
+name: Build GlassTv.exe
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check that GlassTv.pyw carries the TV app from tv/
+        run: python tools/pack_tv.py --check
+      - name: Build GlassTv.exe
+        run: |
+          pip install pyinstaller
+          python tools/build_exe.py
+      - name: Check that GlassTv.exe starts
+        shell: pwsh
+        env:
+          GLASSTV_TEST: "1"
+          GLASSTV_PORT: "8765"
+        run: |
+          $app = Start-Process dist/GlassTv.exe -PassThru
+          $ok = $false
+          foreach ($i in 1..30) {
+            Start-Sleep 2
+            try { $code = (Invoke-WebRequest http://127.0.0.1:8765/ -SkipHttpErrorCheck).StatusCode; if ($code -eq 404) { $ok = $true; break } } catch { }
+          }
+          Get-Process GlassTv -ErrorAction SilentlyContinue | Stop-Process -Force
+          if (-not $ok) { throw "GlassTv.exe didn't start." }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GlassTv
+          path: dist/GlassTv.exe
+      - name: Add GlassTv.exe to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "GlassTv ${GITHUB_REF_NAME#v}" --notes "Download GlassTv.exe and double-click it. Nothing else is needed."
+          gh release upload "$GITHUB_REF_NAME" dist/GlassTv.exe --clobber
