@@ -1,3 +1,5 @@
+[![Download GlassTv.exe for Windows](docs/images/download.svg)](https://github.com/LodgedZero/GlassTv/releases/latest/download/GlassTv.exe)
+
 ![GlassTv: a glass home screen and a safe clean-up for your Android TV, from your PC](docs/images/cover.jpg)
 
 # GlassTv
